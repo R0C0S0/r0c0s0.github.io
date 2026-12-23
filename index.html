@@ -8,25 +8,26 @@
             margin: 0;
             min-height: 100vh;
             background-color: black;
-            display: flex;              /* para poder centrar */
-            flex-direction: column;     /* uno debajo del otro */
-            justify-content: center;    /* centrado vertical */
-            align-items: center;        /* centrado horizontal */
-    }
-    .boton {
-        background-color: blue;
-     color: orange;
-     padding: 12px 24px;
-     border-radius: 25px;
-        font-family: ComicSans, cursive;
-        cursor: pointer;
-        margin-bottom: 12px;
-    }
+            display: flex; 
+            flex-direction: column;  
+            justify-content: center;  
+            align-items: center; 
+        }
+        .boton {
+            background-color: blue;
+            color: orange;
+            padding: 12px 24px; 
+            border-radius: 25px;
+            font-family: "comic sans ms", cursive;
+            cursor: pointer;
+            margin-bottom: 12px;
+        }
+
     </style>
 </head>
 <body>
     <canvas id="canvas" width="500" height="500"></canvas>
-    <label for="file" class="boton">Choose Song</label>
+    <label for="file" class="boton">Choose song</label>
     <input type="file" id="file" accept="audio/*" hidden>
     <audio id="audio" controls></audio>
     <script>
@@ -62,35 +63,41 @@
      audioCtx.resume();
      };
      function draw() {  // define a function called 'draw'
-    analyzer.getByteFrequencyData(data);
+    analyzer.getByteTimeDomainData(data);
 
-    ctx.clearRect(0, 0, canvas.width, canvas.height); // clear any other rectangles
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
     ctx.fillStyle = "blue";
-    const radio = 100; 
-    const barras = 160;
-    const barWidth = (Math.PI * radio) / barras;
+    const radio = 100;
 
-    for (let i = 0; i < barras; i++) { // loop through the frequencies
-        const height = (data[i] / 255) * 150;
-        const angulo = (i / barras) * Math.PI;
-        ctx.fillStyle = `hsl(${i / barras * -170 + 5}, 60%, 50%)`;
-
-        for (const lado of [1, -1]) { 
-            ctx.save(); 
-            ctx.translate(canvas.width / 2, canvas.height / 2); 
-            ctx.rotate(angulo * lado);
-            ctx.fillRect(0, radio, barWidth - 0.5, height); // create one bar!
-            ctx.restore();
-        }
-    }
-    const mezcla = (Math.sin(Date.now() / 2000) + 1) / 2; 
-    const rojo = 255 * mezcla;   
-    const verde = 100 + 40 * mezcla; 
+    const mezcla = (Math.sin(Date.now() / 2000) + 1) / 2;
+    const rojo = 255 * mezcla; 
+    const verde = 100 + 40 * mezcla;
     const azul = 255 * (1 - mezcla); 
+
+
+    ctx.strokeStyle = `rgb(${rojo}, ${verde}, ${azul})`;
+    ctx.lineWidth = 2;
+
+    for (const lado of [1, -1]) {
+        ctx.beginPath();
+        for (let i = 0; i < data.length; i++) {
+            const onda = (data[i] - 128) / 128;
+            const distancia = radio + 40 + onda * 50;
+            const angulo = lado * (i / (data.length - 1)) * Math.PI;
+
+            const x = canvas.width / 2 + Math.sin(angulo) * distancia;
+            const y = canvas.height / 2 + Math.cos(angulo) * distancia;
+            ctx.lineTo(x, y);
+            
+        }
+        ctx.stroke();
+    }
+
     ctx.fillStyle = `rgb(${rojo}, ${verde}, ${azul})`;
     ctx.beginPath();
-    ctx.arc(canvas.width / 2, canvas.height / 2, 95, 0, 2 * Math.PI);
+    ctx.arc(canvas.width / 2, canvas.height / 2, 85, 0, 2 * Math.PI);
     ctx.fill();
+
     requestAnimationFrame(draw);
 }
     </script>
